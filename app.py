@@ -1,21 +1,18 @@
 import streamlit as st
-import fitz
-import requests
-from bs4 import BeautifulSoup
 from langchain.text_splitter import RecursiveCharacterTextSplitter
-from langchain.embeddings import HuggingFaceEmbeddings
-from langchain.vectorstores import Chroma
+from langchain_chroma import Chroma
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain.memory import ConversationBufferMemory
 from langchain.chains import ConversationalRetrievalChain
-# from langchain.llms import Ollama
-from langchain_community.llms import Ollama
-import os
+from langchain_ollama import OllamaLLM
+
+from text_extraction import extract_text_from_pdf, extract_text_from_url
 
 # --- Setup ---
 st.set_page_config(page_title="AI Research Assistant", layout="wide")
 
 # Initialize Ollama with Mistral
-llm = Ollama(model="mistral")  # Ensure you have `ollama pull mistral` done
+llm = OllamaLLM(model="mistral")  # Ensure you have `ollama pull mistral` done
 
 # Setup embeddings and Chroma
 embedding_model = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
@@ -23,30 +20,21 @@ persist_directory = "./data/vector_store"
 vectorstore = Chroma(collection_name="documents", embedding_function=embedding_model, persist_directory=persist_directory)
 
 # Memory for conversation history
-memory = ConversationBufferMemory(memory_key="chat_history", return_messages=True)
+memory = ConversationBufferMemory(memory_key="chat_history", return_messages=True, output_key="answer")
 
 # Create Conversational Retrieval Chain
 qa_chain = ConversationalRetrievalChain.from_llm(
     llm=llm,
     retriever=vectorstore.as_retriever(search_kwargs={"k": 3}),
     memory=memory,
+    return_source_documents=True,
 )
 
 # --- Helper functions ---
-def extract_text_from_pdf(file_path):
-    doc = fitz.open(file_path)
-    return "\n".join(page.get_text() for page in doc)
-
-def extract_text_from_url(url):
-    response = requests.get(url)
-    soup = BeautifulSoup(response.content, 'html.parser')
-    return ' '.join([p.get_text() for p in soup.find_all('p')])
-
 def process_text_and_store(text):
     splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=100)
     chunks = splitter.split_text(text)
     vectorstore.add_texts(chunks)
-    vectorstore.persist()
 
 # --- Streamlit UI ---
 st.title("📚 Personal AI Research Assistant (Ollama + Mistral)")
@@ -75,11 +63,8 @@ with tab2:
     user_query = st.text_input("Ask a question")
     if user_query:
         with st.spinner("Thinking..."):
-            response = qa_chain({"question": user_query})
+            response = qa_chain.invoke({"question": user_query})
         st.write("**Answer:**", response['answer'])
-
-        # Debug output
-        st.write("Raw Response:", response)
 
         if "source_documents" in response:
             with st.expander("View Sources"):

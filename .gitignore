@@ -1,2 +1,7 @@
 /blobs
+/manifests
 /venv
+/data
+temp.pdf
+.DS_Store
+__pycache__/

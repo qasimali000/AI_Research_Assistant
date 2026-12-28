@@ -1,9 +1,9 @@
-import fitz
+import pymupdf
 import requests
 from bs4 import BeautifulSoup
 
 def extract_text_from_pdf(file_path):
-    doc = fitz.open(file_path)
+    doc = pymupdf.open(file_path)
     return "\n".join(page.get_text() for page in doc)
 
 def extract_text_from_url(url):
