@@ -40,8 +40,8 @@ No API keys. No external dependencies. 100% local.
 
 ### 1. Clone the Repo
 ```bash
-git clone https://github.com/your-username/ai-research-assistant.git
-cd ai-research-assistant
+git clone https://github.com/qasimali000/AI_Research_Assistant.git
+cd AI_Research_Assistant
 ```
 
 ### 2. Create Virtual Environment
@@ -102,9 +102,10 @@ Then go to `http://localhost:8501` in your browser.
 ai-research-assistant/
 │
 ├── app.py               # Streamlit app
+├── text_extraction.py   # PDF and web page text
 ├── requirements.txt     # Python dependencies
 └── data/
-    └── vector_store/    # ChromaDB persistent store
+    └── vector_store/    # Created on first run, ignored by Git
 ```
 
 ---
@@ -130,7 +131,7 @@ This project:
 
 ## 📜 License
 
-MIT License. See `LICENSE`.
+[MIT](LICENSE)
 
 ---
 

@@ -1,0 +1,9 @@
+streamlit
+pymupdf
+requests
+beautifulsoup4
+langchain>=0.3,<0.4
+langchain-chroma<1
+langchain-huggingface<1
+langchain-ollama<1
+sentence-transformers
